@@ -22,33 +22,35 @@ echo "--> Building vllm-ocr image..."
 docker build -t vllm-ocr:latest -f Dockerfile.ocr . || true
 
 # 2. Xuất danh sách Docker Images ra file nén tar.gz
-echo "--> [2/4] Đóng gói các Docker Images (vLLM, vLLM-OCR, LiteLLM, Manager, Prometheus, Grafana)..."
+echo "--> [2/4] Đóng gói các Docker Images (vLLM, vLLM-OCR, LiteLLM, Manager, Monitoring Stack)..."
 echo "    Quá trình này có thể mất vài phút tùy tốc độ ổ đĩa..."
 
-IMAGES=(
-  "vllm/vllm-openai:nightly"
-  "vllm-ocr:latest"
-  "ghcr.io/berriai/litellm:main-latest"
-  "prom/prometheus:v2.51.0"
-  "grafana/grafana:10.4.0"
-)
-
-# Kéo trước Prometheus và Grafana nếu chưa có local
+# Kéo trước Prometheus, Grafana và Exporters nếu chưa có local
 docker pull prom/prometheus:v2.51.0 || true
 docker pull grafana/grafana:10.4.0 || true
+docker pull utkuozdemir/nvidia_gpu_exporter:latest || true
+docker pull prom/node-exporter:v1.7.0 || true
+docker pull gcr.io/cadvisor/cadvisor:v0.49.1 || true
 
-# Lưu images
+# 2.1 Lưu cụm vLLM Serving (Core Models & Gateway)
+echo "--> Đóng gói vLLM Serving (vLLM, OCR, LiteLLM)..."
 docker save \
   vllm/vllm-openai:nightly \
   $(docker images -q vllm-ocr:latest 2>/dev/null && echo "vllm-ocr:latest") \
   ghcr.io/berriai/litellm:main-latest \
-  prom/prometheus:v2.51.0 \
-  grafana/grafana:10.4.0 \
   | gzip > "$EXPORT_DIR/images/vllm_stack_images.tar.gz"
 
-echo "--> Đóng gói vllm-manager..."
-docker save vllm-docker-manager:latest | gzip > "$EXPORT_DIR/images/vllm_manager_image.tar.gz" || \
-docker save $(docker images --format "{{.Repository}}:{{.Tag}}" | grep manager | head -n 1) | gzip > "$EXPORT_DIR/images/vllm_manager_image.tar.gz"
+# 2.2 Lưu cụm vLLM Manager & Monitoring Stack
+echo "--> Đóng gói vLLM Manager & Monitoring Stack (Prometheus, Grafana, Exporters)..."
+MANAGER_IMG=$(docker images --format "{{.Repository}}:{{.Tag}}" | grep -E "manager" | head -n 1)
+docker save \
+  ${MANAGER_IMG:-vllm-manager:latest} \
+  prom/prometheus:v2.51.0 \
+  grafana/grafana:10.4.0 \
+  utkuozdemir/nvidia_gpu_exporter:latest \
+  prom/node-exporter:v1.7.0 \
+  gcr.io/cadvisor/cadvisor:v0.49.1 \
+  | gzip > "$EXPORT_DIR/images/vllm_manager_image.tar.gz"
 
 # 3. Sao chép toàn bộ cấu hình, dashboard và source manager
 echo "--> [3/4] Sao chép cấu hình, dashboard và mã nguồn manager..."

@@ -4,7 +4,7 @@ Tài liệu này hướng dẫn chi tiết cách sử dụng các API được c
 
 ## 1. Thông tin kết nối cơ bản
 
-*   **Base URL**: `https://vllm.anm05.com/v1`
+*   **Base URL**: `http://<IP-may-chu-AI>:4000/v1`  (cổng LiteLLM Gateway `ai_gateway`; thay `<IP-may-chu-AI>` bằng địa chỉ máy chủ AI nội bộ)
 *   **Authentication**: Sử dụng **Bearer Token** với giá trị là `LITELLM_MASTER_KEY` định nghĩa trong file `.env`.
     - Header: `Authorization: Bearer your-litellm-master-key`
 
@@ -21,7 +21,7 @@ Tài liệu này hướng dẫn chi tiết cách sử dụng các API được c
 
 Bạn cũng có thể lấy danh sách model trực tiếp qua API:
 ```bash
-curl https://vllm.anm05.com/v1/models \
+curl http://<IP-may-chu-AI>:4000/v1/models \
   -H "Authorization: Bearer <LITELLM_MASTER_KEY>"
 ```
 
@@ -33,7 +33,7 @@ Sử dụng cho các yêu cầu hỏi đáp văn bản thông thường với mo
 
 ### Ví dụ CURL
 ```bash
-curl -X POST https://vllm.anm05.com/v1/chat/completions \
+curl -X POST http://<IP-may-chu-AI>:4000/v1/chat/completions \
   -H "Authorization: Bearer <LITELLM_MASTER_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -54,7 +54,7 @@ Sử dụng model `qwen-vl` để phân tích hình ảnh. Định dạng input 
 
 ### Ví dụ CURL (Gửi URL hình ảnh hoặc Base64)
 ```bash
-curl -X POST https://vllm.anm05.com/v1/chat/completions \
+curl -X POST http://<IP-may-chu-AI>:4000/v1/chat/completions \
   -H "Authorization: Bearer <LITELLM_MASTER_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -79,7 +79,7 @@ curl -X POST https://vllm.anm05.com/v1/chat/completions \
 
 ### Ví dụ OCR Tiếng Việt với `senocr-vi` (Trích xuất văn bản từ ảnh tài liệu)
 ```bash
-curl -X POST https://vllm.anm05.com/v1/chat/completions \
+curl -X POST http://<IP-may-chu-AI>:4000/v1/chat/completions \
   -H "Authorization: Bearer <LITELLM_MASTER_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -111,7 +111,7 @@ curl -X POST https://vllm.anm05.com/v1/chat/completions \
 
 ### Ví dụ CURL
 ```bash
-curl -X POST https://vllm.anm05.com/v1/chat/completions \
+curl -X POST http://<IP-may-chu-AI>:4000/v1/chat/completions \
   -H "Authorization: Bearer <LITELLM_MASTER_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -130,12 +130,12 @@ curl -X POST https://vllm.anm05.com/v1/chat/completions \
 
 Sử dụng model `BAAI/bge-reranker-v2-m3` tối ưu cho tìm kiếm, RAG và hỗ trợ rất tốt tiếng Việt.
 
-*   **Endpoint qua LiteLLM Gateway**: `POST https://vllm.anm05.com/v1/rerank` hoặc `POST http://localhost:4000/v1/rerank`
+*   **Endpoint qua LiteLLM Gateway**: `POST http://<IP-may-chu-AI>:4000/v1/rerank` hoặc `POST http://localhost:4000/v1/rerank`
 *   **Endpoint trực tiếp vLLM**: `POST http://localhost:8005/v1/rerank` (hoặc `/v1/score`)
 
 ### Ví dụ CURL
 ```bash
-curl -X POST https://vllm.anm05.com/v1/rerank \
+curl -X POST http://<IP-may-chu-AI>:4000/v1/rerank \
   -H "Authorization: Bearer <LITELLM_MASTER_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -186,7 +186,7 @@ Hỗ trợ 2 chuẩn endpoint:
 
 ### Ví dụ CURL - /v1/systemone
 ```bash
-curl -X POST https://vllm.anm05.com/v1/systemone \
+curl -X POST http://<IP-may-chu-AI>:4000/v1/systemone \
   -H "Authorization: Bearer <LITELLM_MASTER_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -219,7 +219,7 @@ curl -X POST https://vllm.anm05.com/v1/systemone \
 
 ### Ví dụ CURL - /v1/decisions (OpenAI Format)
 ```bash
-curl -X POST https://vllm.anm05.com/v1/decisions \
+curl -X POST http://<IP-may-chu-AI>:4000/v1/decisions \
   -H "Authorization: Bearer <LITELLM_MASTER_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -252,7 +252,7 @@ from openai import OpenAI
 
 # Khởi tạo client
 client = OpenAI(
-    base_url="https://vllm.anm05.com/v1",
+    base_url="http://<IP-may-chu-AI>:4000/v1",
     api_key="your-litellm-master-key"
 )
 
@@ -297,7 +297,7 @@ def chat_vision():
 def rerank_documents():
     import requests
     response = requests.post(
-        "https://vllm.anm05.com/v1/rerank",
+        "http://<IP-may-chu-AI>:4000/v1/rerank",
         headers={
             "Authorization": "Bearer your-litellm-master-key",
             "Content-Type": "application/json"

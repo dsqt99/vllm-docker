@@ -18,7 +18,7 @@
         "y": 0
       },
       "id": 100,
-      "title": "🎮 4x NVIDIA GeForce RTX 3090 - Real-time Status",
+      "title": "🎮 NVIDIA GPU Cluster - Real-time Status",
       "type": "row"
     },
     {
@@ -136,7 +136,7 @@
         },
         "overrides": []
       },
-      "title": "VRAM Used (per GPU, Max 24GB)",
+      "title": "VRAM Used (per GPU)",
       "type": "bargauge"
     },
     {
@@ -530,7 +530,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "vllm:kv_cache_usage_perc * 100",
+          "expr": "(vllm:gpu_cache_usage_factor or vllm:kv_cache_usage_perc) * 100",
           "instant": true,
           "legendFormat": "KV Cache",
           "refId": "A"
@@ -681,7 +681,7 @@
   "refresh": "10s",
   "schemaVersion": 38,
   "style": "dark",
-  "tags": ["gpu", "nvidia", "rtx3090", "llm", "vllm", "ai"],
+  "tags": ["gpu", "nvidia", "llm", "vllm", "ai"],
   "time": {
     "from": "now-30m",
     "to": "now"
